@@ -97,6 +97,7 @@ create table if not exists public.blog_posts (
   category_id uuid references public.blog_categories (id) on delete set null,
   tags text[] not null default '{}',
   author_name text not null default 'Hell''s Shawarma',
+  author_bio text,
 
   status text not null default 'draft' check (status in ('draft', 'published')),
   published_at timestamptz,

@@ -31,6 +31,7 @@ export type BlogPost = {
   category_id: string | null;
   tags: string[];
   author_name: string;
+  author_bio: string | null;
   status: PostStatus;
   published_at: string | null;
   seo_title: string | null;

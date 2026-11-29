@@ -25,6 +25,7 @@ export type ArticleData = {
   cover_image_url: string | null;
   cover_image_alt: string | null;
   author_name: string;
+  author_bio?: string | null;
   published_at: string | null;
   updated_at: string;
   category: CategoryRef | null;
@@ -50,6 +51,7 @@ export function ArticleView({
     post.published_at &&
     new Date(post.updated_at).getTime() - new Date(post.published_at).getTime() > DAY;
   const faqs = post.faqs.filter((f) => f.question.trim() && f.answer.trim());
+  const authorBio = post.author_bio?.trim();
 
   return (
     <>
@@ -86,17 +88,23 @@ export function ArticleView({
             </p>
           )}
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
-            <div className="flex items-center gap-3">
+            {/* With a blurb the author takes a full row and the post details wrap below. */}
+            <div className={`flex items-center gap-3 ${authorBio ? "w-full" : ""}`}>
               <img
                 src="/apple-touch-icon.png"
                 alt=""
                 width={36}
                 height={36}
-                className="h-9 w-9 rounded-full bg-black ring-1 ring-blog-fg/15"
+                className={`shrink-0 rounded-full bg-black ring-1 ring-blog-fg/15 ${authorBio ? "h-12 w-12 self-start" : "h-9 w-9"}`}
               />
-              <span className="font-semibold text-blog-fg">By {post.author_name}</span>
+              <div className="min-w-0">
+                <span className="font-semibold text-blog-fg">By {post.author_name}</span>
+                {authorBio && (
+                  <p className="mt-1 max-w-xl leading-relaxed text-blog-fg/60">{authorBio}</p>
+                )}
+              </div>
             </div>
-            <span className="h-4 w-px bg-blog-fg/20" aria-hidden="true" />
+            {!authorBio && <span className="h-4 w-px bg-blog-fg/20" aria-hidden="true" />}
             <span className="inline-flex items-center gap-1.5 text-blog-fg/70">
               <Clock className="h-4 w-4" aria-hidden="true" /> {post.reading_minutes} min read
             </span>

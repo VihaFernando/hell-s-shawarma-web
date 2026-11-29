@@ -43,6 +43,7 @@ export type PostForm = {
   category_id: string | null;
   tags: string[];
   author_name: string;
+  author_bio: string | null;
   status: BlogPost["status"];
   published_at: string | null;
   seo_title: string | null;
@@ -56,6 +57,7 @@ export type PostForm = {
 
 const RESERVED_SLUGS = new Set(["page", "category", "rss", "feed", "tag"]);
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const AUTHOR_BIO_MAX = 200;
 
 function toForm(post: BlogPost | null): PostForm {
   return {
@@ -70,6 +72,7 @@ function toForm(post: BlogPost | null): PostForm {
     category_id: post?.category_id ?? null,
     tags: post?.tags ?? [],
     author_name: post?.author_name ?? "Hell's Shawarma",
+    author_bio: post?.author_bio ?? null,
     status: post?.status ?? "draft",
     published_at: post?.published_at ?? null,
     seo_title: post?.seo_title ?? null,
@@ -240,6 +243,7 @@ export function PostEditor({
         og_image_url: blank(form.og_image_url),
         canonical_url: canonicalOverride(canonical, slug),
         cover_image_alt: blank(form.cover_image_alt),
+        author_bio: blank(form.author_bio),
       });
 
       const before = saved;
@@ -490,6 +494,25 @@ export function PostEditor({
                 onChange={(e) => update({ author_name: e.target.value })}
               />
             </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="author-bio">Author blurb</Label>
+                <span className="text-[11px] text-blog-fg/40">
+                  {form.author_bio?.length ?? 0}/{AUTHOR_BIO_MAX}
+                </span>
+              </div>
+              <Textarea
+                id="author-bio"
+                rows={3}
+                maxLength={AUTHOR_BIO_MAX}
+                value={form.author_bio ?? ""}
+                onChange={(e) => update({ author_bio: e.target.value })}
+                placeholder="A line or two about the writer."
+              />
+              <p className="text-xs text-blog-fg/45">
+                Optional. Shown under the author's name on the article.
+              </p>
+            </div>
           </Panel>
 
           <Panel title="Category & tags">
@@ -555,6 +578,7 @@ export function PostEditor({
                 cover_image_url: form.cover_image_url,
                 cover_image_alt: form.cover_image_alt,
                 author_name: form.author_name,
+                author_bio: form.author_bio,
                 published_at: form.published_at ?? new Date().toISOString(),
                 updated_at: new Date().toISOString(),
                 category: previewCategory
